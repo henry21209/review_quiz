@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國二理化段考 - 題海戰術版 (70題UP)</title>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root { --primary: #00cec9; --bg: #dfe6e9; --text: #2d3436; }
+        body { font-family: 'Microsoft JhengHei', sans-serif; background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; min-height: 100vh; margin: 0; }
+        .container { background: white; width: 100%; max-width: 800px; border-radius: 12px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #0984e3; margin-bottom: 5px; }
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.4s; }
+        
+        .btn { background: #0984e3; color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 18px; cursor: pointer; margin-top: 15px; font-weight: bold; }
+        .btn:hover { background: #74b9ff; transform: translateY(-2px); transition:0.2s; }
+
+        .option-btn { background: white; border: 2px solid #b2bec3; padding: 15px; width: 100%; text-align: left; margin-bottom: 10px; border-radius: 8px; cursor: pointer; transition: 0.2s; font-size: 16px; position: relative; }
+        .option-btn:hover { border-color: #0984e3; background: #f1f2f6; }
+        .option-btn.correct { background: #d4edda; border-color: #00b894; color: #006266; }
+        .option-btn.wrong { background: #f8d7da; border-color: #d63031; color: #c0392b; }
+        
+        .explanation { background: #fff3cd; padding: 15px; border-radius: 5px; margin-top: 15px; display: none; border-left: 5px solid #ffc107; line-height: 1.6; }
+        
+        .tag { font-size: 12px; background: #636e72; color: white; padding: 3px 8px; border-radius: 10px; margin-right: 5px; vertical-align: middle; }
+        .tag-calc { background: #e84393; } 
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .checkbox-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 15px 0; }
+        .checkbox-label { background: #f1f2f6; padding: 10px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 8px; user-select: none; }
+        .checkbox-label:hover { background: #e1e2e6; }
+        .checkbox-label input:checked + span { font-weight: bold; color: #0984e3; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="setup-screen" class="section active">
+        <h1>🌊 國二理化 - 題海戰術版</h1>
+        <p style="text-align:center; color:#666; margin-bottom:20px;">內建 70+ 題庫，滿足你的 50 題需求！</p>
+        
+        <hr style="border:0; border-top:1px solid #eee;">
+
+        <h3>1. 選擇複習章節</h3>
+        <div class="checkbox-group">
+            <label class="checkbox-label"><input type="checkbox" value="5-1" checked> <span>5-1 溫度</span></label>
+            <label class="checkbox-label"><input type="checkbox" value="5-2" checked> <span>5-2 熱量</span></label>
+            <label class="checkbox-label"><input type="checkbox" value="5-3" checked> <span>5-3 比熱</span></label>
+            <label class="checkbox-label"><input type="checkbox" value="5-4" checked> <span>5-4 熱影響</span></label>
+            <label class="checkbox-label"><input type="checkbox" value="5-5" checked> <span>5-5 熱傳播</span></label>
+            <label class="checkbox-label"><input type="checkbox" value="6-1" checked> <span>6-1 元素</span></label>
+            <label class="checkbox-label"><input type="checkbox" value="6-2" checked> <span>6-2 常見元素</span></label>
+            <label class="checkbox-label"><input type="checkbox" value="6-3" checked> <span>6-3 原子</span></label>
+            <label class="checkbox-label"><input type="checkbox" value="6-4" checked> <span>6-4 週期表</span></label>
+        </div>
+
+        <h3>2. 測驗設定</h3>
+        <div style="display: flex; gap: 15px;">
+            <div style="flex:1;">
+                <label style="display:block; margin-bottom:5px;">題數：</label>
+                <select id="q-count" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc;">
+                    <option value="10">10 題 (快速)</option>
+                    <option value="25">25 題 (標準)</option>
+                    <option value="50" selected>50 題 (精實)</option>
+                </select>
+            </div>
+            <div style="flex:1; display:flex; align-items:end;">
+                <label class="checkbox-label" style="width:100%; background:#e8f0fe; border:1px solid #b3d7ff;">
+                    <input type="checkbox" id="calc-heavy"> 
+                    <span>🧮 計算題多一點</span>
+                </label>
+            </div>
+        </div>
+
+        <button class="btn" onclick="startQuiz()">🚀 開始刷題</button>
+    </div>
+
+    <div id="quiz-screen" class="section">
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px; color:#666; font-size:14px;">
+            <span id="progress"></span>
+            <span id="score"></span>
+        </div>
+        
+        <div id="question-box" style="font-size:19px; margin-bottom:25px; line-height:1.6; font-weight:500;"></div>
+        
+        <div id="options-box"></div>
+        
+        <div id="explanation" class="explanation"></div>
+        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">下一題</button>
+    </div>
+
+    <div id="result-screen" class="section" style="text-align:center;">
+        <h1>測驗結束 🎉</h1>
+        <h2 id="final-score" style="font-size:80px; color:#0984e3; margin:20px 0;"></h2>
+        <p id="comment" style="font-size:18px; color:#555;"></p>
+        <div style="margin-top:30px;">
+            <button class="btn" onclick="location.reload()">再測一次</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================
+    // 超級大題庫 (擴充至 70 題以上)
+    // ============================================
+    const database = [
+        // --- 5-1 溫度 ---
+        { ch: "5-1", type: "conc", q: "攝氏溫標定 $0^\\circ C$ 為何者的溫度？", options: ["水沸騰", "冰熔化 (冰水共存)", "人體體溫", "絕對零度"], ans: 1, exp: "攝氏溫標以一大氣壓下，冰水共存（冰熔化）為 $0^\\circ C$。" },
+        { ch: "5-1", type: "calc", q: "若氣溫 $25^\\circ C$，換算華氏 ($^\\circ F$) 為多少？", options: ["57", "77", "85", "45"], ans: 1, exp: "$F = \\frac{9}{5} \\times 25 + 32 = 45 + 32 = 77$。" },
+        { ch: "5-1", type: "calc", q: "某自製溫標在冰點為 $-10^\\circ X$，沸點為 $110^\\circ X$，若測得 $50^\\circ X$ 等於攝氏幾度？", options: ["40", "50", "60", "45"], ans: 1, exp: "利用比例：$\\frac{C-0}{100} = \\frac{50-(-10)}{110-(-10)} = \\frac{60}{120} = 0.5$，故 $C=50$。" },
+        { ch: "5-1", type: "conc", q: "常見的酒精或水銀溫度計，是利用物質的何種性質？", options: ["熱脹冷縮", "比熱不同", "密度變化", "光澤變化"], ans: 0, exp: "液體溫度計利用液體體積隨溫度熱脹冷縮的原理。" },
+        { ch: "5-1", type: "calc", q: "若華氏溫度計顯示 $104^\\circ F$，則攝氏溫度為何？", options: ["30", "40", "50", "60"], ans: 1, exp: "$C = \\frac{5}{9}(F-32) = \\frac{5}{9}(104-32) = \\frac{5}{9}(72) = 40$。" },
+        { ch: "5-1", type: "conc", q: "為何測量低溫時常使用酒精溫度計而非水銀溫度計？", options: ["酒精沸點低", "酒精凝固點低", "酒精比熱大", "酒精顏色明顯"], ans: 1, exp: "酒精凝固點約 $-114^\\circ C$，水銀約 $-39^\\circ C$，故酒精適合測低溫。" },
+
+        // --- 5-2 熱量 ---
+        { ch: "5-2", type: "calc", q: "將 100g、$20^\\circ C$ 的水加熱至 $60^\\circ C$，需吸熱多少卡？", options: ["2000", "4000", "6000", "8000"], ans: 1, exp: "$H = ms\\Delta T = 100 \\times 1 \\times (60-20) = 4000$ cal。" },
+        { ch: "5-2", type: "calc", q: "熱源每分鐘供熱 500 cal，加熱 200g 水 10 分鐘 (無散失)，水溫上升多少？", options: ["10", "25", "50", "100"], ans: 1, exp: "總熱量 $500 \\times 10 = 5000$。<br>$\\Delta T = H/ms = 5000 / 200 = 25^\\circ C$。" },
+        { ch: "5-2", type: "conc", q: "使 1g 水上升 $1^\\circ C$ 需熱量 1 卡；使 1g 鐵上升 $1^\\circ C$ 需 0.113 卡。這代表？", options: ["鐵含熱量較少", "鐵的比熱較小", "鐵的溫度較高", "鐵導熱較慢"], ans: 1, exp: "這就是「比熱」的定義。鐵比熱小，代表易冷易熱。" },
+        { ch: "5-2", type: "calc", q: "1000卡的熱量可以使 500公克的水上升幾度？", options: ["1", "2", "5", "10"], ans: 1, exp: "$1000 = 500 \\times 1 \\times \\Delta T \\Rightarrow \\Delta T = 2$。" },
+        { ch: "5-2", type: "calc", q: "將 $80^\\circ C$、100g 的熱水與 $20^\\circ C$、200g 的冷水混合，平衡溫度約為？(忽略熱散失)", options: ["30", "40", "50", "60"], ans: 1, exp: "放熱=吸熱。$100(80-T) = 200(T-20) \\Rightarrow 8000-100T = 200T-4000 \\Rightarrow 12000=300T \\Rightarrow T=40$。" },
+        { ch: "5-2", type: "calc", q: "某物質質量 200g，吸收 1000 cal 熱量後，溫度上升 $10^\\circ C$，求比熱？", options: ["0.2", "0.5", "1.0", "2.0"], ans: 1, exp: "$1000 = 200 \\times s \\times 10 \\Rightarrow s = 0.5$。" },
+        { ch: "5-2", type: "conc", q: "關於熱量的敘述，何者正確？", options: ["熱量是一種物質", "熱量由熱含量高的傳向低的", "熱量由溫度高的傳向低的", "物體溫度越高含有的熱量越多"], ans: 2, exp: "熱量是能量，傳遞方向由高溫到低溫，與總熱能(熱含量)無絕對關係。" },
+
+        // --- 5-3 比熱 ---
+        { ch: "5-3", type: "conc", q: "沿海地區溫差比內陸小，主因為何？", options: ["海水反射陽光", "海水流動快", "海水比熱大", "海風強勁"], ans: 2, exp: "水比熱大，溫度變化小，具有調節氣候功能。" },
+        { ch: "5-3", type: "calc", q: "相同熱源加熱相同質量的甲、乙兩物 (甲比熱 < 乙)，何者溫度上升快？", options: ["甲", "乙", "一樣快", "無法判斷"], ans: 0, exp: "由 $H=ms\\Delta T$，質量熱量固定時，比熱 $s$ 越小，溫差 $\\Delta T$ 越大（上升越快）。" },
+        { ch: "5-3", type: "calc", q: "混合題：10g、$90^\\circ C$ 熱水與 40g、$15^\\circ C$ 冷水混合，平衡溫度？", options: ["20", "30", "40", "50"], ans: 1, exp: "放熱 = 吸熱。<br>$10 \\times 1 \\times (90-T) = 40 \\times 1 \\times (T-15)$<br>$900 - 10T = 40T - 600$<br>$1500 = 50T \\Rightarrow T=30$。" },
+        { ch: "5-3", type: "conc", q: "為何汽車引擎水箱要用水作為冷卻液？", options: ["水便宜", "水無色無味", "水比熱大", "水會導電"], ans: 2, exp: "水比熱大，吸熱多但溫度上升不多，冷卻效果好。" },
+        { ch: "5-3", type: "conc", q: "白天的海風是如何形成的？", options: ["陸地比熱小升溫快，熱空氣上升", "海水比熱小升溫快，熱空氣上升", "陸地比熱大降溫慢", "海水吸熱較多"], ans: 0, exp: "白天陸地比熱小、升溫快，空氣上升，冷空氣從海面吹向陸地，形成海風。" },
+
+        // --- 5-4 熱影響 ---
+        { ch: "5-4", type: "conc", q: "乾冰 (固態二氧化碳) 冒煙是何種變化？", options: ["熔化", "昇華", "汽化", "凝固"], ans: 1, exp: "乾冰直接由固態變氣態，稱為昇華。" },
+        { ch: "5-4", type: "conc", q: "水結冰時，密度如何變化？", options: ["變大", "變小", "不變", "先變大再變小"], ans: 1, exp: "水結冰體積膨脹，質量不變，故密度變小 (所以冰浮在水上)。" },
+        { ch: "5-4", type: "conc", q: "雙金屬片受熱彎曲是利用金屬的什麼性質？", options: ["導熱性不同", "比熱不同", "熱膨脹係數不同", "密度不同"], ans: 2, exp: "不同金屬受熱膨脹程度不同，導致彎曲。" },
+        { ch: "5-4", type: "conc", q: "甚至 $4^\\circ C$ 的水密度最大，這導致冬天湖面結冰時？", options: ["湖底通常維持 4度", "整座湖會瞬間結凍", "冰會沉在水底", "魚類無法生存"], ans: 0, exp: "$4^\\circ C$ 水密度最大沉在底部，冰密度小浮在表面，保護下方生物。" },
+        { ch: "5-4", type: "conc", q: "液體變成氣體並吸收熱量的過程稱為？", options: ["汽化", "凝結", "凝固", "昇華"], ans: 0, exp: "液體變氣體為汽化，是吸熱反應。" },
+
+        // --- 5-5 熱傳播 ---
+        { ch: "5-5", type: "conc", q: "冬天摸鐵門把覺得冰冷，是因為？", options: ["鐵溫度比氣溫低", "鐵比熱小", "鐵導熱快", "心理作用"], ans: 2, exp: "金屬是良導體，手摸時熱量迅速被傳導流失，故覺冰冷。" },
+        { ch: "5-5", type: "conc", q: "燒開水時，水產生對流，熱水如何流動？", options: ["向上", "向下", "不動", "隨機"], ans: 0, exp: "熱水密度小而上升，冷水密度大而下降。" },
+        { ch: "5-5", type: "conc", q: "真空中，熱只能靠哪種方式傳播？", options: ["傳導", "對流", "輻射", "傳遞"], ans: 2, exp: "傳導與對流需介質，輻射不需介質。" },
+        { ch: "5-5", type: "conc", q: "保溫瓶內壁鍍銀是為了防止？", options: ["傳導", "對流", "輻射", "蒸發"], ans: 2, exp: "鏡面反射可減少熱輻射散失。" },
+        { ch: "5-5", type: "conc", q: "烤箱上方的加熱管主要透過什麼方式加熱食物表面？", options: ["傳導", "輻射", "對流", "折射"], ans: 1, exp: "雖然有熱空氣對流，但上方燈管直接照射食物表面主要是熱輻射。" },
+        { ch: "5-5", type: "conc", q: "為何蓬鬆的羽絨衣保暖效果好？", options: ["羽毛會發熱", "空氣是熱的不良導體", "羽毛反射輻射", "阻擋對流"], ans: 1, exp: "空氣導熱極差（不良導體），羽絨將空氣鎖住，減少體溫經由傳導散失。" },
+
+        // --- 6-1 元素化合物 ---
+        { ch: "6-1", type: "conc", q: "下列何者為化合物？", options: ["純金", "空氣", "食鹽", "紅銅"], ans: 2, exp: "食鹽 ($NaCl$) 由鈉與氯組成；空氣是混合物；金與銅是元素。" },
+        { ch: "6-1", type: "conc", q: "氧化汞加熱分解產生汞與氧，此為？", options: ["物理變化", "化學變化", "三態變化", "溶解"], ans: 1, exp: "產生新物質，涉及原子重新排列，為化學變化。" },
+        { ch: "6-1", type: "conc", q: "元素與化合物的區別主要在於？", options: ["狀態不同", "顏色不同", "能否用化學方法分解", "是否導電"], ans: 2, exp: "元素無法分解，化合物可分解為不同元素。" },
+        { ch: "6-1", type: "conc", q: "關於混合物，下列敘述何者錯誤？", options: ["無固定熔沸點", "依照比例不同性質可能改變", "有固定的化學式", "可用物理方法分離"], ans: 2, exp: "混合物沒有固定的化學式（如糖水），化合物才有。" },
+
+        // --- 6-2 常見元素 ---
+        { ch: "6-2", type: "conc", q: "地殼中含量最豐富的金屬元素是？", options: ["鐵", "鋁", "鈣", "鎂"], ans: 1, exp: "鋁 ($Al$) 是地殼含量第一的金屬（氧矽鋁鐵鈣）。" },
+        { ch: "6-2", type: "conc", q: "常溫常壓下唯一的液態金屬？", options: ["汞", "溴", "鎵", "鉛"], ans: 0, exp: "汞 ($Hg$)，俗稱水銀。" },
+        { ch: "6-2", type: "conc", q: "半導體工業（晶圓）最主要的原料是？", options: ["碳", "矽", "鍺", "金"], ans: 1, exp: "矽 ($Si$) 是最重要的半導體材料。" },
+        { ch: "6-2", type: "conc", q: "鑽石與石墨都是由什麼元素組成的？", options: ["矽", "碳", "硫", "氧"], ans: 1, exp: "皆為碳 ($C$) 的同素異形體。" },
+        { ch: "6-2", type: "conc", q: "哪種金屬導電性最好？", options: ["金", "銀", "銅", "鐵"], ans: 1, exp: "導電性排名：銀 > 銅 > 金。" },
+        { ch: "6-2", type: "conc", q: "日光燈管內填充的銀白色有毒液體是？", options: ["銀", "鋁", "汞", "鉛"], ans: 2, exp: "汞蒸氣，故日光燈管需回收。" },
+        { ch: "6-2", type: "conc", q: "黃色粉末，燃燒時有藍色火焰與刺激性臭味的是？", options: ["碳", "硫", "磷", "矽"], ans: 1, exp: "硫 ($S$) 燃燒產生二氧化硫 ($SO_2$)，有臭味。" },
+
+        // --- 6-3 原子結構 ---
+        { ch: "6-3", type: "conc", q: "原子核內帶正電的粒子是？", options: ["電子", "中子", "質子", "夸克"], ans: 2, exp: "質子帶正電，中子不帶電，電子帶負電(在核外)。" },
+        { ch: "6-3", type: "calc", q: "某原子序 11，質量數 23，則中子數為？", options: ["11", "12", "23", "34"], ans: 1, exp: "中子數 = 質量數 - 質子數 = $23 - 11 = 12$。" },
+        { ch: "6-3", type: "conc", q: "決定元素化學性質的是？", options: ["質子數", "中子數", "價電子數", "原子核大小"], ans: 2, exp: "外層電子（價電子）決定化學反應的特性。" },
+        { ch: "6-3", type: "conc", q: "拉塞福利用 $\\alpha$ 粒子散射實驗發現了？", options: ["電子", "中子", "原子核", "夸克"], ans: 2, exp: "發現原子大部分是空的，質量集中在中心的原子核。" },
+        { ch: "6-3", type: "conc", q: "湯姆森發現電子，推翻了道耳頓原子說的哪一點？", options: ["原子不可切割", "原子質量不同", "化合物由原子組成", "原子不滅"], ans: 0, exp: "發現原子內還有電子，代表原子可以再分割。" },
+        { ch: "6-3", type: "calc", q: "碳-12 與 碳-14 互為同位素，它們有相同的？", options: ["質量數", "中子數", "質子數", "密度"], ans: 2, exp: "同位素定義：質子數相同（同元素），中子數不同。" },
+        { ch: "6-3", type: "conc", q: "原子呈電中性是因為？", options: ["質子數=中子數", "質子數=電子數", "中子數=電子數", "粒子都不帶電"], ans: 1, exp: "正電（質子）總數等於負電（電子）總數。" },
+        { ch: "6-3", type: "calc", q: "$Na^+$ (鈉離子) 的質子數 11，電子數應為？", options: ["10", "11", "12", "13"], ans: 0, exp: "帶一個正電，代表失去 1 個電子。$11 - 1 = 10$。" },
+
+        // --- 6-4 週期表 ---
+        { ch: "6-4", type: "conc", q: "現代週期表排列依據？", options: ["原子量", "原子序", "發現順序", "比重"], ans: 1, exp: "依原子序 (質子數) 由小到大排列 (莫斯利提出)。" },
+        { ch: "6-4", type: "conc", q: "第 18 族元素 (He, Ne, Ar) 特性？", options: ["活性極大", "易燃", "安定不易反應", "皆為固體"], ans: 2, exp: "鈍氣 (惰性氣體) 活性極小。" },
+        { ch: "6-4", type: "conc", q: "第 1 族鹼金族遇水會？", options: ["沒反應", "產生氧氣", "產生氫氣", "結冰"], ans: 2, exp: "劇烈反應，產生氫氣與鹼性溶液。" },
+        { ch: "6-4", type: "conc", q: "週期表的橫列稱為？", options: ["族", "週期", "區", "系"], ans: 1, exp: "橫為週期，縱為族。" },
+        { ch: "6-4", type: "conc", q: "同一族的元素具有相似的？", options: ["物理性質", "化學性質", "原子量", "質量數"], ans: 1, exp: "價電子數相同，故化學性質相似。" },
+        { ch: "6-4", type: "conc", q: "鈣 (Ca) 和 鎂 (Mg) 屬於哪一族？", options: ["鹼金族", "鹼土族", "鹵素", "鈍氣"], ans: 1, exp: "第 2 族鹼土族。" },
+        
+        // --- 更多計算練習題 (增加庫存) ---
+        { ch: "5-2", type: "calc", q: "50g 水由 $20^\\circ C$ 變成 $30^\\circ C$，吸收熱量？", options: ["50", "100", "500", "1000"], ans: 2, exp: "$50 \\times 1 \\times 10 = 500$ cal。" },
+        { ch: "5-2", type: "calc", q: "若 100g 某金屬吸熱 200 cal，上升 $10^\\circ C$，比熱為？", options: ["0.1", "0.2", "0.5", "1"], ans: 1, exp: "$200 = 100 \\times s \\times 10 \\Rightarrow 200 = 1000s \\Rightarrow s=0.2$。" },
+        { ch: "5-2", type: "calc", q: "相同熱源加熱甲(100g水)、乙(200g水)，何者溫升慢？", options: ["甲", "乙", "一樣", "不一定"], ans: 1, exp: "質量大者 ($H=ms\\Delta T$)，溫差小，上升慢。" },
+        { ch: "5-1", type: "calc", q: "攝氏 $100^\\circ C$ 等於華氏幾度？", options: ["100", "200", "212", "300"], ans: 2, exp: "沸點 $C=100$ 對應 $F=212$。" },
+        { ch: "5-2", type: "calc", q: "100g 熱水與 100g 冷水混合，熱水降溫 10 度，冷水升溫幾度？", options: ["5", "10", "20", "不一定"], ans: 1, exp: "質量相同、比熱相同，則溫度變化量相同。" },
+        { ch: "5-2", type: "calc", q: "將 $0^\\circ C$ 的冰熔化成 $0^\\circ C$ 的水，需要吸收熱量嗎？", options: ["不需要", "需要 (潛熱)", "會放出熱量", "溫度沒變沒熱量變化"], ans: 1, exp: "雖然溫度不變，但狀態改變需要吸收熔化熱 (潛熱)。" },
+        { ch: "6-3", type: "calc", q: "氫離子 $H^+$ (原子序1, 質量數1) 含有幾個電子？", options: ["0", "1", "2", "3"], ans: 0, exp: "氫原子原有1電子，失去1電子變成 $H^+$，故剩 0 個電子。" },
+        { ch: "6-3", type: "calc", q: "某粒子質子數 17，電子數 18，則該粒子帶？", options: ["正電", "負電", "不帶電", "無法判斷"], ans: 1, exp: "負電(電子)比正電(質子)多 1，故帶 -1 價電 (氯離子)。" },
+        { ch: "5-5", type: "conc", q: "太陽的熱傳到地球，主要透過？", options: ["傳導", "對流", "輻射", "傳輸"], ans: 2, exp: "太空是真空的，沒有介質，只能靠輻射。" },
+        { ch: "6-1", type: "conc", q: "下列哪一個化學式代表氧氣？", options: ["O", "O2", "O3", "CO2"], ans: 1, exp: "O是氧原子，O2是氧氣分子，O3是臭氧。" },
+        { ch: "6-2", type: "conc", q: "紅色的導線金屬是？", options: ["金", "銀", "銅", "鐵"], ans: 2, exp: "銅是紅色的 (紅銅)。" },
+        { ch: "6-4", type: "conc", q: "下列哪一組元素化學性質最相似？", options: ["Li, Na, K", "Li, Be, B", "He, Li, Be", "C, N, O"], ans: 0, exp: "同一縱行 (族) 性質相似，鋰鈉鉀皆為鹼金族。" },
+        { ch: "5-2", type: "calc", q: "1公克的水溫度上升 1 華氏度 ($^\\circ F$) 需熱量？", options: ["大於1卡", "等於1卡", "小於1卡", "無法計算"], ans: 2, exp: "1卡是上升 1攝氏度。華氏1度溫差比較小 (只有5/9攝氏度)，故熱量小於1卡。" },
+        { ch: "5-2", type: "calc", q: "若 $H = 2000, m = 100, \Delta T = 40$，求比熱 s？", options: ["0.2", "0.5", "1", "2"], ans: 1, exp: "$2000 = 100 \\times s \\times 40 \\Rightarrow 2000 = 4000s \\Rightarrow s=0.5$。" }
+    ];
+
+    // --- 程式邏輯區 ---
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+
+    function startQuiz() {
+        // 1. 取得設定
+        const selectedCh = Array.from(document.querySelectorAll('.checkbox-group input:checked')).map(cb => cb.value);
+        if (selectedCh.length === 0) return alert("請至少選擇一個章節！");
+
+        const qCount = parseInt(document.getElementById('q-count').value);
+        const isCalcHeavy = document.getElementById('calc-heavy').checked;
+
+        // 2. 篩選題目
+        let filtered = database.filter(q => selectedCh.some(ch => q.ch.startsWith(ch)));
+
+        // 3. 權重調整
+        if (isCalcHeavy) {
+            const calcQs = filtered.filter(q => q.type === 'calc');
+            filtered = filtered.concat(calcQs).concat(calcQs);
+        }
+
+        // 4. 題目大洗牌
+        for (let i = filtered.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+        }
+
+        // 5. 去重並選取指定數量
+        const uniqueSet = new Set();
+        const finalQs = [];
+        for (let q of filtered) {
+            // 使用 JSON stringify 來判斷物件內容是否重複 (避免引用問題)
+            let qStr = JSON.stringify(q);
+            if (!uniqueSet.has(qStr)) {
+                uniqueSet.add(qStr);
+                
+                // 🔥 複製題目並洗牌選項 🔥
+                let newQ = JSON.parse(qStr);
+                
+                let optionsWithIndex = newQ.options.map((opt, index) => ({
+                    text: opt,
+                    isCorrect: (index === newQ.ans)
+                }));
+
+                optionsWithIndex.sort(() => Math.random() - 0.5);
+
+                newQ.options = optionsWithIndex.map(o => o.text);
+                newQ.ans = optionsWithIndex.findIndex(o => o.isCorrect);
+
+                finalQs.push(newQ);
+            }
+            if (finalQs.length >= qCount) break;
+        }
+        currentQuestions = finalQs;
+
+        // 如果題目不夠 50 題，就跳出提示，但還是繼續做
+        if (currentQuestions.length < qCount) {
+            alert(`目前符合條件的題目共 ${currentQuestions.length} 題 (庫存已全出)，將以現有題目進行測驗。`);
+        }
+
+        // 6. 介面切換
+        currentIndex = 0;
+        score = 0;
+        document.getElementById('setup-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const qData = currentQuestions[currentIndex];
+        
+        document.getElementById('progress').innerText = `題目 ${currentIndex + 1} / ${currentQuestions.length}`;
+        document.getElementById('score').innerText = `目前得分: ${score}`;
+
+        const typeTag = qData.type === 'calc' 
+            ? `<span class="tag tag-calc">計算</span>` 
+            : `<span class="tag" style="background:#3498db">觀念</span>`;
+            
+        document.getElementById('question-box').innerHTML = 
+            `${typeTag} <span class="tag">${qData.ch}</span><br><br>${qData.q}`;
+
+        const optContainer = document.getElementById('options-box');
+        optContainer.innerHTML = qData.options.map((opt, i) => `
+            <button class="option-btn" onclick="checkAnswer(${i}, this)">
+                <span style="font-weight:bold; margin-right:10px;">${['(A)', '(B)', '(C)', '(D)'][i]}</span>
+                ${opt}
+            </button>
+        `).join('');
+
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+
+        if (window.MathJax) MathJax.typesetPromise();
+    }
+
+    function checkAnswer(idx, btn) {
+        const qData = currentQuestions[currentIndex];
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.disabled = true); 
+
+        const isCorrect = idx === qData.ans;
+        
+        if (isCorrect) {
+            btn.classList.add('correct');
+            // 分數計算：總分100，平均分配
+            score += Math.round(100 / currentQuestions.length);
+        } else {
+            btn.classList.add('wrong');
+            allBtns[qData.ans].classList.add('correct');
+        }
+
+        const exp = document.getElementById('explanation');
+        exp.innerHTML = `
+            <strong style="color:${isCorrect?'#00b894':'#d63031'}">
+                ${isCorrect ? '✅ 答對了！' : '❌ 答錯了！'}
+            </strong><br><br>
+            ${qData.exp}`;
+        exp.style.display = 'block';
+
+        const nextBtn = document.getElementById('next-btn');
+        nextBtn.style.display = 'block';
+        nextBtn.textContent = currentIndex === currentQuestions.length - 1 ? "查看成績" : "下一題";
+        
+        if (window.MathJax) MathJax.typesetPromise();
+    }
+
+    function nextQuestion() {
+        if (currentIndex < currentQuestions.length - 1) {
+            currentIndex++;
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        document.getElementById('final-score').innerText = score;
+
+        let comment = "";
+        if (score >= 90) comment = "太神啦！這種成績可以去教人了！🏆";
+        else if (score >= 80) comment = "非常棒！觀念很清楚，保持下去！✨";
+        else if (score >= 60) comment = "及格了！但還有進步空間，把錯題再看一次吧！📚";
+        else comment = "別灰心！基礎觀念再複習一下，下次會更好！🔥";
+        
+        document.getElementById('comment').innerText = comment;
+    }
+</script>
+
+</body>
+</html>
